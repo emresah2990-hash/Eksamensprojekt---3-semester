@@ -1,8 +1,12 @@
 """
 test_beregninger.py - pytest-tests af beregninger.py.
 
-Køres på PC'en (ikke på ESP32) med kommandoen:  pytest
+Køres på PC'en (ikke på ESP32):
+- i Thonny: vælg "Local Python 3", åbn denne fil og tryk F5
+- eller i en terminal:  python -m pytest -v
 """
+import pytest
+
 from beregninger import adc_til_volt, volt_til_procent, lav_besked, tjek_besked
 
 
@@ -81,3 +85,7 @@ def test_lav_besked_giver_gyldig_besked():
     besked = lav_besked(42)
     assert tjek_besked(besked)
 
+
+# Kører alle tests, når filen startes direkte (fx med F5 i Thonny)
+if __name__ == "__main__":
+    pytest.main(["-v", __file__])
