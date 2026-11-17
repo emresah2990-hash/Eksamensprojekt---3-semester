@@ -29,7 +29,7 @@ SERVO_AABEN = 6554
 
 # Målinger og tider
 ANTAL_MAALINGER = 20        # ADC-værdier pr. batterimåling
-SEND_INTERVAL_MS = 10000    # batteriniveauet sendes hvert 10. sekund
+SEND_INTERVAL_MS = 60000    # batteriniveauet sendes hvert minut
 LUK_EFTER_MS = 5000         # låget lukker 5 s efter strålen sidst var brudt
 
 # ESP-NOW
