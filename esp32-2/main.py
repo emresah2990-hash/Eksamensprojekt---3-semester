@@ -14,7 +14,7 @@ import espnow
 import network
 from machine import ADC, PWM, Pin
 
-import beregninger
+from beregninger import adc_til_volt, volt_til_procent, lav_besked, tjek_besked
 
 # ---------- Konstanter ----------
 # GPIO-numre
@@ -77,10 +77,10 @@ def send_besked(besked):
 
 def send_batteri():
     """Måler batteriet og sender niveauet i procent til ESP32 #1."""
-    volt = beregninger.adc_til_volt(laes_adc())
-    procent = beregninger.volt_til_procent(volt)
-    besked = beregninger.lav_besked(procent)
-    if beregninger.tjek_besked(besked):
+    volt = adc_til_volt(laes_adc())
+    procent = volt_til_procent(volt)
+    besked = lav_besked(procent)
+    if tjek_besked(besked):
         send_besked(besked)
     else:
         print("Ugyldig besked, sendes ikke:", besked)
