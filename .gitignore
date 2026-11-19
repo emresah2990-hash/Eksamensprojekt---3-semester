@@ -1,1 +1,9 @@
-
+.env
+*.env
+secrets.py
+*.pem
+*.key
+__pycache__/
+*.pyc
+venv/
+.venv/
