@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="refresh" content="30">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>EasyBox</title>
+   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="logud" href="{{ url_for('logud') }}">Log ud</a>
+   <header>
+      <h1>EasyBox</h1>
+      <p>Temperatur i insulinboksen</p>
+   </header>
+
+   <main>
+      {% if nu %}
+      <section class="kort {{ nu.klasse }}">
+         <p class="label">Temperatur nu</p>
+         <p class="temp">{{ ('%.1f' % nu.temp).replace('.', ',') }} Celsius</p>
+         <p class="status">{{ nu.tekst }}</p>
+         <p class="lille">Målt {{ nu.tid.strftime('%d.%m.%Y kl. %H:%M') }} af {{ nu.enhed }}</p>
+      </section>
+      {% else %}
+      <section class="kort">
+         <p>Ingen målinger endnu.</p>
+      </section>
+      {% endif %}
+
+      <section class="kort">
+         <h2>De sidste 24 timer</h2>
+         {% if graf %}
+         <svg class="graf" viewBox="0 0 600 200">
+            <rect class="område" x="0" y="{{ graf.y_max }}" width="600" height="{{ graf.højde_område }}"/>
+            <polyline class="linje" points="{{ graf.punkter }}"/>
+         </svg>
+         <p class="lille">Det grønne felt er det sikre område fra {{ tmin|int }} til {{ tmax|int }} Celsius.</p>
+         {% else %}
+         <p>For få målinger til at tegne en graf.</p>
+         {% endif %}
+      </section>
+
+      <section class="kort">
+         <h2>Seneste målinger</h2>
+         <table>
+            <tr><th>Tidspunkt</th><th>Enhed</th><th>Temperatur</th></tr>
+            {% for m in målinger %}
+            <tr>
+               <td>{{ m.tidspunkt.strftime('%d.%m kl. %H:%M') }}</td>
+               <td>{{ m.enhed }}</td>
+               <td>{{ ('%.1f' % m.temperatur).replace('.', ',') }} Celsius</td>
+            </tr>
+            {% endfor %}
+         </table>
+      </section>
+
+      <section class="kort">
+         <h2>Seneste hændelser</h2>
+         <table>
+            <tr><th>Tidspunkt</th><th>Type</th><th>Beskrivelse</th></tr>
+            {% for h in hændelser %}
+            <tr>
+               <td>{{ h.tidspunkt.strftime('%d.%m kl. %H:%M') }}</td>
+               <td>{{ h.type }}</td>
+               <td>{{ h.beskrivelse }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3">Ingen hændelser endnu.</td></tr>
+            {% endfor %}
+         </table>
+      </section>
+
+      <p class="lille midt">Siden opdaterer sig selv hvert 30. sekund.</p>
+   </main>
+</body>
+</html>

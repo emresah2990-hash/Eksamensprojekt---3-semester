@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>EasyBox Login</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>	
+<body>
+	<header>
+		<h1>EasyBox</h1>
+		<p>Log ind for at se data.</p>
+	</header>
+	<main>
+		<section class="kort login">
+			<h2>Log venligst ind</h2>
+			{% if fejl %}
+			<p class="fejl">{{ fejl }}</p>
+			{% endif %}
+			<form method="post">
+				<label for="brugernavn">Brugernavn</label>
+				<input id="brugernavn" name="brugernavn" required autofocus>
+				<label for="password">Password</label>
+				<input id="password" name="password" type="password" required>
+				<button type="submit">Log ind</button>			
+			</form>
+		</section>
+	</main>
+</body>	
+</html>
