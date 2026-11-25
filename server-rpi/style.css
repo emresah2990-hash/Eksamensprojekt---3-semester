@@ -1,0 +1,58 @@
+body {
+   margin: 0;
+   background: #f4f6f5;
+   color: #1b2733;
+   font-family: Arial, sans-serif;
+}
+
+header {
+   background: #2e7d32;
+   color: white;
+   padding: 16px 24px;
+}
+
+header h1 { margin: 0; }
+header p { margin: 4px 0 0; }
+h2 { margin-top: 0; }
+
+main {
+   max-width: 800px;
+   margin: 0 auto;
+   padding: 16px;
+}
+
+.kort {
+   background: white;
+   border: 1px solid #dde3e0;
+   border-radius: 10px;
+   padding: 16px 20px;
+   margin-bottom: 16px;
+}
+
+.label { margin: 0; color: #5a6672; }
+.temp { font-size: 48px; font-weight: bold; margin: 4px 0; }
+.status { font-weight: bold; margin: 0 0 8px; }
+.lille { font-size: 14px; color: #5a6672; }
+.midt { text-align: center; }
+
+.ok { border-left: 8px solid #2e7d32; }
+.ok .status { color: #2e7d32; }
+.for_varm { border-left: 8px solid #c62828; }
+.for_varm .status { color: #c62828; }
+.for_kold { border-left: 8px solid #1565c0; }
+.for_kold .status { color: #1565c0; }
+
+.graf { width: 100%; height: auto; }
+.område { fill: #e3f1e4; }
+.linje { fill: none; stroke: #1b2733; stroke-width: 2; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid #dde3e0; }
+th { color: #5a6672; }
+
+.login { max-width: 360px; margin: 40px auto; }
+.login label { display: block; margin-top: 12px; font-weight: bold; }
+.login input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border: 1px solid #dde3e0; border-radius: 6px; }
+.login button { width: 100%; margin-top: 16px; padding: 10px; border: 0; border-radius: 6px; background: #2e7d32; color: white; font-weight: bold; cursor: pointer; }
+.fejl { color: #c62828; font-weight: bold; }
+.logud { float: right; }
