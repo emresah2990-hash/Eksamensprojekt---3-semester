@@ -1,7 +1,7 @@
 import os
 import psycopg
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from psycopg.rows import dict_row
 from werkzeug.security import check_password_hash
 import secrets
@@ -92,6 +92,13 @@ def logud():
     """logger ud og sender brugeren tilbage til loginsiden"""
     session.clear()
     return redirect(url_for("login"))
+
+@app.route("/api/maalinger")
+def api_målinger():
+    """Sender de 10 seneste målinger som JSON."""
+    målinger = hent("SELECT tidspunkt, enhed, temperatur FROM målinger "
+                    "ORDER BY tidspunkt DESC LIMIT 10")
+    return jsonify(målinger)
 
 
 if __name__ == "__main__":
