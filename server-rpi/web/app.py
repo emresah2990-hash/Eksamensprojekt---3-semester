@@ -15,6 +15,7 @@ app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
 app.config["SESSION_COOKIE_SECURE"] = True
 
+
 def hent(sql):
     with psycopg.connect(host="localhost", dbname="easybox", user="easybox_web",
                          password=os.getenv("DB_PASSWORD"), row_factory=dict_row) as conn:
@@ -43,22 +44,26 @@ def lav_graf(målinger, bredde=600, højde=200):
         f"{round(i / (len(temps) - 1) * bredde, 1)},{y(t)}" for i, t in enumerate(temps))
     return {"punkter": punkter, "y_max": y(TEMP_MAX), "højde_område": y(TEMP_MIN) - y(TEMP_MAX)}
 
+
 @app.before_request
 def kræv_login():
     if not session.get("logget_ind") and request.endpoint not in ("login", "static"):
         return redirect(url_for("login"))
-    
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        if (request.form["brugernavn"] == os.getenv("WEB_USER")
-               and check_password_hash(os.getenv("WEB_PASSWORD_HASH"), request.form["password"])):
+        bruger_ok = request.form["brugernavn"] == os.getenv("WEB_USER")
+        password_ok = check_password_hash(os.getenv("WEB_PASSWORD_HASH"),
+                                          request.form["password"])
+        if bruger_ok and password_ok:
             session["logget_ind"] = True
             return redirect(url_for("forside"))
         return render_template("login.html", fejl="Forkert brugernavn eller password.")
     return render_template("login.html")
 
-    
+
 @app.route("/")
 def forside():
     seneste = hent("SELECT tidspunkt, enhed, temperatur FROM målinger "
@@ -81,11 +86,13 @@ def forside():
                            målinger=målinger, hændelser=hændelser,
                            tmin=TEMP_MIN, tmax=TEMP_MAX)
 
+
 @app.route("/logud")
 def logud():
     """logger ud og sender brugeren tilbage til loginsiden"""
     session.clear()
     return redirect(url_for("login"))
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=443, ssl_context=("cert.pem", "key.pem"))
