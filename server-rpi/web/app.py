@@ -1,3 +1,4 @@
+import hmac
 import os
 import psycopg
 from dotenv import load_dotenv
@@ -10,7 +11,7 @@ load_dotenv()
 
 TEMP_MIN = 2.0
 TEMP_MAX = 8.0
-
+API_TOKEN = os.getenv("API_TOKEN", "")
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
 app.config["SESSION_COOKIE_SECURE"] = True
@@ -45,10 +46,23 @@ def lav_graf(målinger, bredde=600, højde=200):
     return {"punkter": punkter, "y_max": y(TEMP_MAX), "højde_område": y(TEMP_MIN) - y(TEMP_MAX)}
 
 
+def token_ok():
+    """Tjekker om forespørgslen har den rigtige bearer token fra .env."""
+    sendt = request.headers.get("Authorization", "").encode()
+    forventet = ("Bearer " + API_TOKEN).encode()
+    return bool(API_TOKEN) and hmac.compare_digest(sendt, forventet)
+
+
 @app.before_request
 def kræv_login():
-    if not session.get("logget_ind") and request.endpoint not in ("login", "static"):
-        return redirect(url_for("login"))
+    """Kræver login på hjemmesiden og login eller bearer token på API'et."""
+    if session.get("logget_ind") or request.endpoint in ("login", "static"):
+        return None
+    if request.path.startswith("/api/"):
+        if token_ok():
+            return None
+        return jsonify(fejl="Mangler gyldig token"), 401
+    return redirect(url_for("login"))
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -92,6 +106,7 @@ def logud():
     """logger ud og sender brugeren tilbage til loginsiden"""
     session.clear()
     return redirect(url_for("login"))
+
 
 @app.route("/api/maalinger")
 def api_målinger():
