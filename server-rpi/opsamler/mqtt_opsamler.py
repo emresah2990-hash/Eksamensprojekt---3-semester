@@ -11,7 +11,7 @@ def ved_besked(klient, data, besked):
     beskrivelse = besked.payload.decode(errors="ignore")
     gem_hændelse("esp32-2", hændelsestype, beskrivelse)
     print("Hændelse gemt:", hændelsestype, beskrivelse)
-    
+
 
 subscribe.callback(ved_besked, "easybox/hændelse/#", hostname="localhost",
                    auth={"username": "server", "password": os.getenv("MQTT_PASSWORD")})
