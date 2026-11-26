@@ -1,0 +1,29 @@
+# Kører flake8 og pytest på ESP32 #2-koden automatisk på GitHub.
+# Resultatet ses som et grønt flueben eller et rødt kryds ved commits og pull requests,
+# og hele pytest-outputtet kan ses under fanen Actions.
+name: "ESP32 #2 - flake8 og pytest"
+
+on:
+  push:
+    branches: [main]
+    paths: ["esp32-2/**", ".flake8", ".github/workflows/esp32-2-tests.yml"]
+  pull_request:
+    paths: ["esp32-2/**", ".flake8", ".github/workflows/esp32-2-tests.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: esp32-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer flake8 og pytest
+        run: pip install flake8 pytest
+      - name: Tjek kodestil med flake8 (max-line-length 99 fra .flake8)
+        run: flake8 .
+      - name: Kør assert-tests med pytest
+        run: pytest -v
