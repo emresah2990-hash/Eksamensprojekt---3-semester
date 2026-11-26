@@ -1,6 +1,8 @@
 """
 test_logik.py - pytest-tests af logik.py. Køres på PC'en, ikke på ESP32'en.
 
+Tjekker, at låget lukker efter 5 s, og at beskederne har den tekst, serveren godtager.
+
 Testene kan køres på flere måder:
 - VS Code: klik på kolben (Testing) i venstre side og tryk "Run Tests"
 - Thonny: vælg "Local Python 3" nederst til højre og tryk F5
