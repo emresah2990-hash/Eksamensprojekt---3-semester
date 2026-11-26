@@ -29,7 +29,7 @@ BUZZER_PIN = 26     # Q2, buzzer
 SDA_PIN = 21        # OLED, I2C
 SCL_PIN = 22
 
-ALARM_AKTIV = False         # False under test: advarslen står kun på OLED'en
+ALARM_AKTIV = True          # False: advarslen står kun på OLED'en (bruges under test)
 ESPNOW_AKTIV = False        # False: radioen får MT3608 til at dykke på batteri (brownout)
 ANTAL = 32                  # ADC-målinger pr. gennemsnit
 OPDATER_MS = 2000           # måling, OLED og alarm hvert 2. sekund
