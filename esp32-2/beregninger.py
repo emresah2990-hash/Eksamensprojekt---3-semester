@@ -2,7 +2,7 @@
 beregninger.py - rene beregninger til EasyBox, ESP32 #2.
 
 Filen bruger ikke "import machine". Derfor kan funktionerne testes med
-pytest på PC'en og genbruges på ESP32 #1, når den skal læse beskeden.
+pytest på PC'en og genbruges, fordi de ikke afhænger af hardware.
 """
 import re
 
@@ -32,7 +32,7 @@ def volt_til_procent(volt):
 
 
 def lav_besked(procent):
-    """Laver beskeden til ESP32 #1, fx "BAT:85".
+    """Laver batteribeskeden, fx "BAT:85".
 
     Flere værdier kan tilføjes senere med ";" imellem, fx "BAT:85;IR:1".
     """
@@ -40,10 +40,7 @@ def lav_besked(procent):
 
 
 def tjek_besked(besked):
-    """Returnerer True, hvis beskeden er "BAT:<tal>" og tallet er 0-100.
-
-    På ESP32 #1 kommer beskeden som bytes og skal først have .decode().
-    """
+    """Returnerer True, hvis beskeden er "BAT:<tal>" og tallet er 0-100."""
     # ^ og $   = atoms: starten og slutningen af teksten
     # B, A, T  = atoms: præcis de bogstaver
     # \d       = klasse: et ciffer (samme som sættet [0-9])
