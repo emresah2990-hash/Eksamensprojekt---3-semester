@@ -1,10 +1,10 @@
 """
-EasyBox, ESP32 #2 (låg enheden).
+EasyBox, ESP32 #2 (låg-enheden).
 
-1. Åbner låget med servoen, når IR strålen foran kassen brydes.
+1. Åbner låget med servoen, når IR-strålen foran kassen brydes.
 2. Lukker låget igen, når strålen har været hel i 5 sekunder.
 
-Hændelserne sendes med MQTT over wifi til lokalserveren og gemmes som hændelser.
+Hændelserne sendes med MQTT over wifi til lokalserveren, som gemmer dem i databasen.
 """
 import time
 
@@ -12,7 +12,8 @@ import network
 from machine import PWM, Pin
 from umqtt.simple import MQTTClient
 
-from secrets import WIFI_PASSWORD, MQTT_PASSWORD
+from logik import låg_besked, skal_lukke
+from secrets import WIFI_PASSWORD, MQTT_PASSWORD    # ligger kun på ESP32'en, ikke på GitHub
 
 # ---------- Konstanter ----------
 SSID = "EasyBox-IoT"
@@ -23,13 +24,11 @@ IR_PIN = 27         # 1 = stråle hel, 0 = stråle brudt
 SERVO_PIN = 13      # MG90S servomotor
 
 SERVO_LUKKET = 3277     # duty_u16 værdier, testet på kredsløbet
-SERVO_ÅBEN = 6554
-
-LUK_EFTER_MS = 5000         # låget lukker 5 s efter strålen sidst var brudt
+SERVO_ÅBEN = 6554       # byt de to værdier, hvis låget drejer den forkerte vej
 
 # ---------- Hardware og netværk ----------
-ir_sensor = Pin(IR_PIN, Pin.IN, Pin.PULL_UP)
-servo = PWM(Pin(SERVO_PIN), freq=50)
+ir_sensor = Pin(IR_PIN, Pin.IN, Pin.PULL_UP)   # PULL_UP: pinnen står på 1, når strålen er hel
+servo = PWM(Pin(SERVO_PIN), freq=50)           # servoer styres med 50 Hz PWM
 servo.duty_u16(SERVO_LUKKET)        # låget starter lukket
 
 wlan = network.WLAN(network.STA_IF)
@@ -72,11 +71,11 @@ def send(hændelsestype, tekst):
 def sæt_låg(åben):
     """Drejer servoen først og melder det bagefter, så låget aldrig venter på netværket."""
     servo.duty_u16(SERVO_ÅBEN if åben else SERVO_LUKKET)
-    send("låg", "Låg åbnet" if åben else "Låg lukket")
+    send("låg", låg_besked(åben))
 
 
 # ---------- Hovedløkke ----------
-# Ingen time.sleep(): løkken tjekker IR sensoren hele tiden og bruger
+# Ingen time.sleep(): løkken tjekker IR-sensoren hele tiden og bruger
 # time.ticks_ms() til at se, om låget skal lukkes.
 forbind()
 låg_åben = False
@@ -86,11 +85,12 @@ while True:
     nu = time.ticks_ms()
 
     if ir_sensor.value() == 0:          # strålen er brudt: åbn låget
-        sidst_brudt = nu
+        sidst_brudt = nu                # tiden starter forfra, så længe strålen er brudt
         if not låg_åben:
             sæt_låg(True)
             låg_åben = True
 
-    if låg_åben and time.ticks_diff(nu, sidst_brudt) > LUK_EFTER_MS:
+    # ticks_diff() regner rigtigt, selv når ticks_ms() løber rundt og starter forfra
+    if skal_lukke(låg_åben, time.ticks_diff(nu, sidst_brudt)):
         sæt_låg(False)                  # strålen har været hel i 5 s: luk låget
         låg_åben = False
