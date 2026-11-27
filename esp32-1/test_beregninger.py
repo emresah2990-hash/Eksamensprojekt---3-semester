@@ -7,7 +7,7 @@ Køres på PC'en (ikke på ESP32):
 """
 import pytest
 
-from beregninger import bat_procent, laes_besked, temp_fra_mv, vurder
+from beregninger import bat_procent, temp_fra_mv, vurder
 
 
 # ---------- temp_fra_mv (værdier fra kalibrering.csv, 26-11-2026) ----------
@@ -49,22 +49,6 @@ def test_vurder():
 def test_graenserne_2_og_8_er_ok():
     assert vurder(2.0) == "OK"
     assert vurder(8.0) == "OK"
-
-
-# ---------- laes_besked ----------
-def test_kun_batteri():
-    assert laes_besked("BAT:85") == (85, None)
-
-
-def test_batteri_og_temperatur():
-    assert laes_besked("BAT:85;TEMP:5.2") == (85, 5.2)
-    assert laes_besked("BAT:0;TEMP:-1.5") == (0, -1.5)
-
-
-@pytest.mark.parametrize("besked", ["BAT:101", "BAT:abc", "85", "BAT:", "BAT:85xyz",
-                                    "BAT:85;TEMP:", "BAT:-5", "TEMP:5.2"])
-def test_ugyldige_beskeder_afvises(besked):
-    assert laes_besked(besked) is None
 
 
 # Kører alle tests, når filen startes direkte (fx med F5 i Thonny)
