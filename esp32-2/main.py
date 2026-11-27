@@ -23,8 +23,8 @@ EMNE = "easybox/hændelse/"          # + type, f.eks. easybox/hændelse/låg
 IR_PIN = 27         # 1 = stråle hel, 0 = stråle brudt
 SERVO_PIN = 13      # MG90S servomotor
 
-SERVO_LUKKET = 3277     # duty_u16 værdier, testet på kredsløbet
-SERVO_ÅBEN = 6554       # byt de to værdier, hvis låget drejer den forkerte vej
+SERVO_LUKKET = 6554    # duty_u16 værdier, testet på kredsløbet
+SERVO_ÅBEN = 4100      # byt de to værdier, hvis låget drejer den forkerte vej
 
 # ---------- Hardware og netværk ----------
 ir_sensor = Pin(IR_PIN, Pin.IN, Pin.PULL_UP)   # PULL_UP: pinnen står på 1, når strålen er hel
