@@ -116,5 +116,15 @@ def api_målinger():
     return jsonify(målinger)
 
 
+@app.route("/api/alarmdage")
+def api_alarmdage():
+    """Sender dagene, hvor temperaturen har været uden for 2 til 8 °C, som JSON."""
+    dage = hent("SELECT date(tidspunkt) AS dag, count(*) AS antal, "
+                "min(temperatur) AS laveste, max(temperatur) AS højeste "
+                "FROM målinger GROUP BY dag "
+                "HAVING min(temperatur) < 2 OR max(temperatur) > 8 ORDER BY dag")
+    return jsonify(dage)
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=443, ssl_context=("cert.pem", "key.pem"))
