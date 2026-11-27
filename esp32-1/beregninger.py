@@ -4,8 +4,6 @@ beregninger.py - rene beregninger til EasyBox, ESP32 #1.
 Filen bruger ikke "import machine". Derfor kan funktionerne testes med
 pytest på PC'en (test_beregninger.py).
 """
-import re
-
 # ---------- Konstanter ----------
 # LMT87: datablad SNIS170E, ligning 1 (uden andengradsleddet)
 LMT_V30 = 2230.8            # mV ved 30 °C
@@ -22,11 +20,6 @@ VOLT_FULD = 4.2             # 100 %
 
 TEMP_MIN = 2.0              # insulin skal holdes mellem 2 og 8 °C
 TEMP_MAX = 8.0
-
-# Besked fra ESP32 #2, fx "BAT:85" eller "BAT:85;TEMP:5.2"
-# ^ $ = atoms (start og slut), \d = klasse (ciffer), + ? * = quantifiers,
-# ( ) = gruppering. MicroPythons re kender ikke {m,n}, så 0-100 tjekkes bagefter.
-BESKED = re.compile(r"^BAT:(\d+)(;TEMP:(-?\d+\.?\d*))?$")
 
 
 def temp_fra_mv(vadc_mv):
@@ -52,12 +45,3 @@ def vurder(temp):
     if temp > TEMP_MAX:
         return "FOR VARM"
     return "OK"
-
-
-def laes_besked(besked):
-    """Returnerer (batteri i %, temperatur eller None) fra ESP32 #2, eller None, hvis ugyldig."""
-    match = BESKED.match(besked)
-    if match is None or int(match.group(1)) > 100:
-        return None
-    temp = match.group(3)
-    return int(match.group(1)), (None if temp is None else float(temp))
