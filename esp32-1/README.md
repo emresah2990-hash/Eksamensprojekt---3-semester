@@ -1,87 +1,65 @@
-# ESP32 #1 (Matt)
+# ESP32 #1 – Matt
 
-EasyBox, den kablede enhed. ESP32 #1 sidder på siden af boksen. Kun temperaturføleren (LMT87) er inde i boksen ved insulinen, på et kabel gennem et hul. ESP32 #1 gør fire ting:
+Den kablede enhed i EasyBox. ESP32 #1 sidder på siden af boksen, og kun temperaturføleren (LMT87) er inde ved insulinen på et kabel.
 
-1. Måler temperaturen med LMT87 (kalibreret i vandbad) og sit eget batteri.
-2. Viser temperatur, batteri og status på OLED'en.
-3. Tænder motor og buzzer, når temperaturen er uden for 2 til 8 °C (kun når `ALARM_AKTIV = True`).
-4. Sender sin temperatur hvert minut som ét tal med én decimal (fx `5.2`) over USB til serverens `uart_opsamler.py`.
+ESP32 #1 måler temperaturen og sit batteri, viser dem på OLED'en og tænder motor og buzzer, når temperaturen er uden for 2 til 8 °C. Hvert minut sender den temperaturen over USB til serverens `uart_opsamler.py` som ét tal med én decimal, fx `5.2`.
 
 ## Filer
 
 | Fil | Hvad den gør | Køres på |
 |-----|--------------|----------|
-| `beregninger.py` | Rene funktioner uden `import machine`: `temp_fra_mv()`, `bat_procent()`, `vurder()` | ESP32 og PC |
-| `main.py` | Læser ADC, styrer OLED, motor og buzzer, skriver til USB | ESP32 |
+| `main.py` | Læser ADC, styrer OLED, motor og buzzer og skriver til USB | ESP32 |
+| `beregninger.py` | Beregninger uden hardware: `temp_fra_mv()`, `bat_procent()`, `vurder()` | ESP32 og PC |
 | `ssd1306.py` | Driver til OLED-skærmen | ESP32 |
-| `test_beregninger.py` | pytest-tests af `beregninger.py` | PC |
+| `test_beregninger.py` | 7 pytest-tests af `beregninger.py` | PC |
 
 ## Sådan køres koden
 
-**På ESP32 #1 (Thonny):** Gem `beregninger.py` og `main.py` på MicroPython-enheden. `ssd1306.py` skal ligge i `/lib` på enheden.
-`main.py` starter automatisk, når ESP32'en tændes.
+1. Gem `main.py` og `beregninger.py` på ESP32'en i Thonny, og læg `ssd1306.py` i `/lib`.
+2. `main.py` starter automatisk, når ESP32'en tændes.
 
-**Tests på PC'en (Thonny):** Vælg *Local Python 3* nederst til højre, åbn `test_beregninger.py` fra PC'en og tryk F5.
+## Tests og kodestil
 
-**Eller i en terminal** (fra mappen `esp32-1`):
-
-```bash
-pip install pytest
-```
+Kør fra roden af repoet:
 
 ```bash
-python -m pytest -v
+pip install pytest flake8
+python -m pytest -v esp32-1
+flake8 esp32-1
 ```
 
 ## Pinout
 
-| GPIO | Funktion | Bemærkning |
-|------|----------|------------|
-| 34 | LMT87 | ADC1, `ATTN_11DB`, deler 15 kΩ / 100 kΩ |
-| 35 | Batterimåling | ADC1, `ATTN_11DB`, deler 2 x 10 kΩ |
-| 25 | Vibrationsmotor | Q1 |
-| 26 | Buzzer | Q2, PWM 2 kHz |
-| 21 / 22 | OLED SDA / SCL | I2C, SSD1306 128 x 64 |
-
-## Checkliste: hvor ses det i koden?
-
-| Teorielement | Hvor |
-|--------------|------|
-| Funktionalitet | `main.py`: måler, viser, alarmerer og sender temperaturen til serveren hvert minut |
-| Læsbarhed | Korte funktioner med ét job, danske navne, kommentarer ved hver del |
-| Dokumentation | Docstring på hver funktion og fil, denne README |
-| Overholdelse af standarder | PEP 8 (`snake_case`, `STORE_BOGSTAVER`), max linjelængde 99 |
-| Genanvendelighed | `beregninger.py` kan bruges uden hardware, fx på PC'en i testene |
-| Vedligeholdelse | Alle konstanter (GPIO, kalibrering, tider) står øverst i filerne |
-| Robusthed | Sensorfejl (stik faldet af) giver `None` og "SENSORFEJL" i stedet for en forkert temperatur. Batteriprocenten begrænses til 0 til 100 |
-| Testbarhed | Hardware (`main.py`) og beregninger (`beregninger.py`) er adskilt |
-| Effektivitet | Temperaturen sendes kun hvert minut, selvom den måles hvert 2. sekund. Radioen er slukket, så den bruger ikke strøm |
-| Skalerbarhed | En ekstra sensor kræver kun en ny funktion i `beregninger.py` og en linje på OLED'en. Serveren finder ESP32'en selv under `/dev/serial/by-id/` |
-| Sikkerhed | Ingen wifi og ingen kodeord på enheden: data går kun over USB-kablet. Serverens `uart_opsamler.py` tjekker hver linje med regex (et tekstmønster, som linjen skal passe til) og gemmer kun gyldige temperaturer |
-| pytest / assert | `test_beregninger.py` (7 tests) |
-| Regex | Ligger på serveren: `uart_opsamler.py` tjekker temperaturen fra ESP32 #1 med `[+-]?\d{1,2}\.\d` |
+| GPIO | Funktion |
+|------|----------|
+| 34 | LMT87 (deler 15 kΩ / 100 kΩ) |
+| 35 | Batterimåling (deler 2 × 10 kΩ) |
+| 25 | Vibrationsmotor via Q1 |
+| 26 | Buzzer via Q2 (PWM 2 kHz) |
+| 21 / 22 | OLED SDA / SCL (I2C) |
 
 ## Værdier, der kan justeres
 
 | Konstant | Fil | Værdi |
 |----------|-----|-------|
-| `ALARM_AKTIV` | `main.py` | `True` (motor og buzzer tænder ved alarm). Sæt til `False` under test, så advarslen kun står på OLED'en |
-| `OPDATER_MS` | `main.py` | 2000 ms (måling, OLED og alarm) |
-| `SEND_MS` | `main.py` | 60000 ms (1 minut, temperatur til serveren) |
-| `KAL_A` / `KAL_B` | `beregninger.py` | 1,133 / -3,23 °C |
+| `ALARM_AKTIV` | `main.py` | `True`. Sæt til `False` under test, så alarmen kun vises på OLED'en |
+| `OPDATER_MS` / `SEND_MS` | `main.py` | 2000 ms (måling) / 60000 ms (afsendelse) |
+| `KAL_A` / `KAL_B` | `beregninger.py` | 1,133 / −3,23 °C (kalibreret i vandbad 26. nov. 2026) |
 | `TEMP_MIN` / `TEMP_MAX` | `beregninger.py` | 2,0 / 8,0 °C |
 
-## Kalibrering af LMT87
+## Hvorfor ingen radio?
 
-Målt i vandbad mod et grilltermometer den 26. november 2026 (4 punkter fra ca. 5 til 22 °C):
-`T_rigtig = 1,133 x T_lmt87 - 3,23 °C`, største rest 0,50 °C.
+ESP-NOW er fjernet, fordi ESP32 #2 sender direkte til serveren med MQTT. Samtidig genstartede ESP32 #1 på batteri, hver gang radioen tændte, fordi 5 V faldt under brownout-grænsen (se rapportens afsnit 5.3).
 
-## Hvorfor ESP32 #1 ikke bruger radio
+## Kodekvalitet – hvor ses det?
 
-ESP32 #2 sender sine hændelser med MQTT over wifi direkte til serveren. ESP32 #1 skal derfor ikke modtage noget fra den, og ESP-NOW er fjernet fra koden. Det løser også et strømproblem, der blev målt, mens ESP-NOW var slået til: På USB virkede det, men på batteri genstartede ESP32'en, hver gang radioen tændte.
-
-- **Målt på batteri, mens ESP-NOW var slået til:** MT3608 (boost-konverteren, der hæver batteriets spænding til 5 V) gav 5,085 V uden ESP32 tilsluttet. Med ESP32 og radio tændt faldt 5V-benet til 3,6 til 3,8 V (samme som batteriet), og ESP32'ens brownout-beskyttelse (genstarter chippen, når spændingen bliver for lav) genstartede chippen. På USB sker det ikke.
-- **Strømforbrug (Espressif, ESP32 Series Datasheet):** uden radio bruger ESP32 30 til 68 mA (Table 4-2, Section 4.3.1). Med radio bruger den 95 til 100 mA ved modtagelse og op til 240 mA ved afsendelse (Table 5-4, Section 5.4). Forsyningen bør kunne levere mindst 500 mA (Section 2.5.3 og Table 5-2).
-- **Årsag:** Gennemsnittet er ikke problemet. 240 mA ved 5 V svarer til ca. 0,38 A fra batteriet (antaget virkningsgrad 85 %), og det kan MT3608 klare. Problemet er de korte strømspidser, når radioen tænder og sender. MT3608 kan ikke følge med så hurtigt, så 5V-benet falder til batteriets spænding. LDO'en (spændingsregulatoren på ESP32-boardet) skal have ca. 1 V mere ind, end den giver ud, så 3V3-skinnen falder til omkring 2,5 V. Det er tæt på brownout-grænsen, og ESP32'en genstarter.
-- **Prøvet uden effekt:** MT3608 hævet til 5,165 V, 5 s pause før radioen tænder, og brownout-genstart slået fra i software.
-- **Løsning, hvis radioen skal bruges senere:** en elektrolytkondensator på 470 µF (16 V) mellem 5V og GND tæt på ESP32, som på ESP32 #2, eller forsyning via USB fra en powerbank.
+| Krav | Hvor |
+|------|------|
+| Læsbarhed og dokumentation | Korte funktioner, danske navne, docstrings og denne README |
+| Standarder | PEP 8, tjekket med `flake8` (max-line-length 99 i `.flake8`) |
+| Testbarhed og genanvendelighed | `beregninger.py` er adskilt fra hardware og testes på PC'en |
+| Vedligeholdelse | Konstanterne står øverst i filerne |
+| Robusthed | Sensorfejl giver "SENSORFEJL" i stedet for en forkert temperatur, og batteriprocenten holdes mellem 0 og 100 |
+| Effektivitet | Temperaturen måles hvert 2. sekund, men sendes kun hvert minut, og radioen er slukket |
+| Sikkerhed | Ingen Wifi og ingen kodeord på enheden. Serveren tjekker hver linje med regex |
+| Regex | `uart_opsamler.py` på serveren tjekker temperaturen med `[+-]?\d{1,2}\.\d` |
