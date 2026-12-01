@@ -8,5 +8,3 @@ EasyBox er en køleboks til insulin. ESP32 #1 måler temperaturen og alarmerer, 
 | `esp32-2/` | ESP32 #2: låg med IR-sensor og servo (MQTT over Wifi) | Emre |
 | `server-rpi/` | Lokal server (Raspberry Pi 4): opsamlere, database og hjemmeside | Lukas |
 | `backup-rpi-mini/` | Backup (Raspberry Pi Zero 2 W) | Lukas |
-
-Hver mappe har sin egen README, der
