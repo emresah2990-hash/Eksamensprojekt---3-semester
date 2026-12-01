@@ -17,9 +17,4 @@ Backupserveren står i VLAN 100 (192.168.100.10) og henter selv en kopi af datab
 
 ## Automatisk kørsel (cron)
 
-Scriptet startes hvert 15. minut og ved opstart. Linjerne sættes ind med `crontab -e`:
-
-```
-*/15 * * * * [sti til]/backup.sh
-@reboot [sti til]/backup.sh
-```
+cron starter scriptet hvert 15. minut (`*/15 * * * *`) og én gang, når Pi Zero'en starter (`@reboot`). Linjerne ligger i crontab'en på Pi Zero'en og kan ses med `crontab -l`.
